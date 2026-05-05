@@ -34,13 +34,14 @@ if user_input := st.chat_input("Type your message here..."):
     # Display the user's message
     st.chat_message("user").write(user_input)
     
-    # Format for LangGraph
-    user_message = {'messages': [HumanMessage(content=user_input)]}
-    
-    # Generate the response
-    with st.spinner("AI is typing..."):
-        response_state = workflow.invoke(user_message, config=config) # type: ignore
-        ai_response = response_state['messages'][-1].content
+    # 4. STREAMING LOGIC
+    with st.chat_message("assistant"):
         
-        # Display the AI's response
-        st.chat_message("assistant").write(ai_response)
+        # Create a Python generator that yields chunks of text one by one
+        def stream_response():
+            user_message = {'messages': [HumanMessage(content=user_input)]}
+            for msg, metadata in workflow.stream(user_message, config=config, stream_mode = "messages"): # type: ignore
+                if msg.content and metadata.get("langgraph_node") == "chat": # type: ignore
+                    yield msg.content # type: ignore
+    
+        st.write_stream(stream_response)
