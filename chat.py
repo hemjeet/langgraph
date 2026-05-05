@@ -1,5 +1,6 @@
 # import libraries
 import operator
+import sqlite3
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from typing_extensions import  TypedDict, Annotated, List, Literal
@@ -9,6 +10,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.messages import BaseMessage, HumanMessage
 from pydantic import BaseModel, Field
 from langgraph.checkpoint.memory import MemorySaver, InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
+
 import operator
 
 # define the chatbot state
@@ -32,7 +35,9 @@ graph = StateGraph(ChatbotState)
 graph.add_node("chat", chat_node)
 
 # create a memory saver
-memory_saver = InMemorySaver()
+conn = sqlite3.connect("chat_history.db", check_same_thread=False)
+memory_saver = SqliteSaver(conn)
+
 
 # create edges
 graph.add_edge(START, "chat")
