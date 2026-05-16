@@ -23,6 +23,7 @@ if "threads" not in st.session_state:
             st.session_state.threads = saved_threads
             st.session_state.thread_id = saved_threads[-1]  # Set the most recent thread as active
         else:
+            # if database is empty, insert new one 
             initial_id = str(uuid.uuid4())
             st.session_state.threads = [initial_id]
             st.session_state.thread_id = initial_id
